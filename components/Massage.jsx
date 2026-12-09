@@ -20,6 +20,9 @@ function DemoPaths({ m, guide = null, progress = 0, dark = false }) {
   const ink = dark ? PEACH : '#17141C';
   return (
     <g>
+      {m.ears && [36, 224].map((x) => (
+        <ellipse key={x} cx={x} cy="164" rx="13" ry="34" fill={dark ? '#6B5563' : '#E6CBBF'} stroke={dark ? '#8A7280' : '#C9A99C'} strokeWidth="2" />
+      ))}
       {m.demo.map((d, i) => {
         if (m.type === 'circle') {
           const [cx, cy] = d.c;

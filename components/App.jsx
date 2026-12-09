@@ -226,7 +226,7 @@ function Home({ streak, onProgram, onZones, onMassages, onMirror, days, onProgre
         <span className="zone-row-icon pink-bg">{Icon.hands}</span>
         <span className="zone-row-text">
           <span className="zone-row-title">Масажи</span>
-          <span className="muted small">Шия, челюст, овал, бузи, очи, чело</span>
+          <span className="muted small">Шия, челюст, овал, бузи, очи, чело, уши</span>
         </span>
         <span className="muted">{Icon.chevron}</span>
       </button>

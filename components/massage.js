@@ -167,10 +167,34 @@ export const MASSAGES = {
     demo: [{ c: [46, 140], r: 12 }, { c: [214, 140], r: 12 }],
     live: (L, h) => sides((s) => ({ c: lerp(s ? L[356] : L[127], L[9], 0.18), r: h * 0.05 })),
   },
+  ears: {
+    title: 'Уши',
+    short: 'около 1 мин · от горния край до меката част',
+    type: 'stroke', count: 8, tempo: 3,
+    zone: 'Ушите',
+    ears: true,
+    about: 'Леко разтриване на ушите от горния край до меката част. Отпускащ край на масажа.',
+    steps: [
+      'Хвани горния край на ушите между палеца и показалеца.',
+      'Разтривай с малки движения надолу по ръба до меката част.',
+      'Накрая леко дръпни меката част надолу и навън.',
+    ],
+    warn: 'Без силно дърпане. Ако носиш обеци, внимавай около тях.',
+    cues: { start: 'Хвани горния край на ушите с палеца и показалеца', move: 'Разтривай надолу по ръба до меката част', done: 'Добре, отпусни ръцете' },
+    demo: [
+      { p0: [36, 128], p1: [26, 160], p2: [38, 196] },
+      { p0: [224, 128], p1: [234, 160], p2: [222, 196] },
+    ],
+    // ушите са извън точките на лицето: изместваме ръба на лицето навън
+    live: (L, h) => sides((s) => {
+      const out = (p, k) => ({ x: p.x + (s ? 1 : -1) * h * k, y: p.y });
+      return { p0: out(s ? L[356] : L[127], 0.07), p1: out(s ? L[454] : L[234], 0.09), p2: out(s ? L[361] : L[132], 0.06) };
+    }),
+  },
 };
 
-export const MASSAGE_ORDER = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'brows', 'forehead', 'temples'];
-export const FULL_MASSAGE = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'forehead', 'temples'];
+export const MASSAGE_ORDER = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'brows', 'forehead', 'temples', 'ears'];
+export const FULL_MASSAGE = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'forehead', 'temples', 'ears'];
 
 export function massageSeconds(m) { return m.count * m.tempo; }
 export function minutesOf(keys) {
