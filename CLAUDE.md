@@ -9,8 +9,10 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
 - Next.js 16 (App Router, plain JS). Port of the approved Claude Design canvas
   "Йога за лице – екран упражнение" (Home, Zones, Intro, Main artboards).
 - Screens: Начало (Сутрин / Вечер / Избери зона / Масажи) → Зони (чело, очи, назолабиални, шия) → Интро → Сесия → Готово.
-- Massages (components/massage.js + Massage.jsx): 9 massages (neck drainage, jaw circles, oval, cheeks, under eyes,
-  between brows, forehead, temples, ears — ears are drawn only for this one; live path = face edge shifted outward) + "Цялото лице" sequence. Each has a path per side: stroke (p0→p1→p2) or circle (c, r),
+- Massages (components/massage.js + Massage.jsx): 10 massages (neck drainage, jaw circles, oval, cheeks, under eyes,
+  between brows, forehead, temples, ears — ears are drawn only for this one; live path = face edge shifted outward —,
+  scalp: circles above the hairline + `finish` step, 10 s light hair pulling) + sequences "Цялото лице" and "Гуа ша"
+  (gsNeck/gsJaw/gsCheeks/gsForehead reuse the neck/oval/cheeks/forehead paths with a stone; camera follows the hand). Each has a path per side: stroke (p0→p1→p2) or circle (c, r),
   in illustration coords (demo) and from face landmarks (live). Camera mode also runs MediaPipe Hand Landmarker
   (fingertip = avg of index+middle tips; face and hands alternate frames) and counts strokes (t 0.3→0.8 along the path)
   or full circles; pace = stroke duration vs tempo. No hands for 9 s → counts by tempo. Without camera → demo by tempo.

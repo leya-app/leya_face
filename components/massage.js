@@ -191,14 +191,76 @@ export const MASSAGES = {
       return { p0: out(s ? L[356] : L[127], 0.07), p1: out(s ? L[454] : L[234], 0.09), p2: out(s ? L[361] : L[132], 0.06) };
     }),
   },
+  scalp: {
+    title: 'Скалп',
+    short: 'около 1 мин · кръгове с върховете на пръстите',
+    type: 'circle', count: 8, tempo: 4,
+    zone: 'Скалпът',
+    about: 'Кръгове по скалпа над челото. Челото се отпуска отгоре, а главата олеква.',
+    steps: [
+      'Разпери пръстите и ги сложи в косата, точно над челото.',
+      'Притисни леко и прави кръгове – кожата се движи, пръстите не се плъзгат по косата.',
+      'Премести се малко назад и продължи.',
+      'Накрая хвани кичури при корените и ги подърпай леко за няколко секунди.',
+    ],
+    warn: null,
+    cues: { start: 'Пръстите в косата, точно над челото', move: 'Кръгове, кожата се движи с пръстите', done: 'Добре, отпусни ръцете' },
+    // след кръговете: леко „скубане“ на кичури при корените
+    finish: { cue: 'Хвани кичури при корените и подърпай леко', sec: 10 },
+    demo: [{ c: [98, 54], r: 14 }, { c: [162, 54], r: 14 }],
+    live: (L, h) => sides((s) => ({ c: { x: (s ? L[297] : L[67]).x, y: (s ? L[297] : L[67]).y - h * 0.16 }, r: h * 0.06 })),
+  },
 };
 
-export const MASSAGE_ORDER = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'brows', 'forehead', 'temples', 'ears'];
+// Гуа ша: същите пътеки, но с камък. Камерата следи ръката, която го държи.
+const GS_COMMON = {
+  tempo: 3,
+  warn: 'Сложи масло, за да се плъзга. Натискът е лек, кожата не се разтяга. Не по възпалена или наранена кожа.',
+};
+const gs = (base, extra) => ({ ...MASSAGES[base], ...GS_COMMON, ...extra, gs: true });
+Object.assign(MASSAGES, {
+  gsNeck: gs('neck', {
+    title: 'Гуа ша – шия',
+    short: 'надолу към ключиците',
+    count: 6,
+    about: 'Започваме от шията, за да е свободен пътят надолу.',
+    steps: ['Сложи масло по шията и лицето.', 'Камъкът е почти легнал до кожата.', 'Плъзгай отстрани на шията надолу към ключиците.'],
+    cues: { start: 'Масло по кожата, камъкът почти легнал', move: 'Плъзгай камъка надолу към ключиците', done: 'Добре' },
+  }),
+  gsJaw: gs('oval', {
+    title: 'Гуа ша – челюст',
+    short: 'от брадичката към ушите',
+    count: 6,
+    about: 'Вдлъбнатината на камъка обхваща линията на челюстта.',
+    steps: ['Сложи вдлъбнатината на камъка под брадичката.', 'Плъзни по челюстта до ухото.', 'В края леко повдигни камъка.'],
+    cues: { start: 'Камъкът под брадичката', move: 'Плъзни по челюстта до ухото', done: 'Добре' },
+  }),
+  gsCheeks: gs('cheeks', {
+    title: 'Гуа ша – бузи',
+    short: 'от носа към ушите',
+    count: 6,
+    about: 'Под скулата, от носа навън.',
+    steps: ['Сложи камъка до крилото на носа.', 'Плъзни под скулата навън към ухото.', 'Леко, без да опъваш кожата.'],
+    cues: { start: 'Камъкът до носа', move: 'Под скулата навън към ухото', done: 'Добре' },
+  }),
+  gsForehead: gs('forehead', {
+    title: 'Гуа ша – чело',
+    short: 'нагоре и към слепоочията',
+    count: 6,
+    about: 'От средата на челото нагоре и навън.',
+    steps: ['Сложи камъка между веждите.', 'Плъзни нагоре и навън към слепоочието.', 'Завърши с лек натиск в слепоочието.'],
+    cues: { start: 'Камъкът между веждите', move: 'Нагоре и навън към слепоочието', done: 'Добре, отпусни ръцете' },
+  }),
+});
+
+export const GUA_SHA = ['gsNeck', 'gsJaw', 'gsCheeks', 'gsForehead'];
+
+export const MASSAGE_ORDER = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'brows', 'forehead', 'temples', 'ears', 'scalp'];
 export const FULL_MASSAGE = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'forehead', 'temples', 'ears'];
 
 export function massageSeconds(m) { return m.count * m.tempo; }
 export function minutesOf(keys) {
-  return Math.max(1, Math.round(keys.reduce((a, k) => a + massageSeconds(MASSAGES[k]) + 6, 0) / 60));
+  return Math.max(1, Math.round(keys.reduce((a, k) => a + massageSeconds(MASSAGES[k]) + (MASSAGES[k].finish ? MASSAGES[k].finish.sec : 0) + 6, 0) / 60));
 }
 
 // ---------- геометрия ----------
@@ -221,3 +283,9 @@ export function nearestOnPath(path, p) {
 }
 
 export const toXY = (a) => ({ x: a[0], y: a[1] });
+
+// име на поредица от масажи
+export function seqTitle(keys) {
+  if (keys.length < 2) return MASSAGES[keys[0]].title;
+  return keys.every((k) => MASSAGES[k].gs) ? 'Гуа ша' : 'Цялото лице';
+}

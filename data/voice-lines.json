@@ -810,5 +810,101 @@
   "text": "Разтривай надолу по ръба до меката част.",
   "n": "154",
   "voice": "kosta"
+ },
+ {
+  "id": "m-scalp-title",
+  "text": "Скалп.",
+  "n": "155",
+  "voice": "kosta"
+ },
+ {
+  "id": "m-scalp-start",
+  "text": "Пръстите в косата, точно над челото.",
+  "n": "156",
+  "voice": "kosta"
+ },
+ {
+  "id": "m-scalp-move",
+  "text": "Кръгове, кожата се движи с пръстите.",
+  "n": "157",
+  "voice": "kosta"
+ },
+ {
+  "id": "m-scalp-finish",
+  "text": "Хвани кичури при корените и подърпай леко.",
+  "n": "158",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-neck-title",
+  "text": "Гуа ша – шия.",
+  "n": "159",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-neck-start",
+  "text": "Масло по кожата, камъкът почти легнал.",
+  "n": "160",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-neck-move",
+  "text": "Плъзгай камъка надолу към ключиците.",
+  "n": "161",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-jaw-title",
+  "text": "Гуа ша – челюст.",
+  "n": "162",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-jaw-start",
+  "text": "Камъкът под брадичката.",
+  "n": "163",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-jaw-move",
+  "text": "Плъзни по челюстта до ухото.",
+  "n": "164",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-cheeks-title",
+  "text": "Гуа ша – бузи.",
+  "n": "165",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-cheeks-start",
+  "text": "Камъкът до носа.",
+  "n": "166",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-cheeks-move",
+  "text": "Под скулата навън към ухото.",
+  "n": "167",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-forehead-title",
+  "text": "Гуа ша – чело.",
+  "n": "168",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-forehead-start",
+  "text": "Камъкът между веждите.",
+  "n": "169",
+  "voice": "kosta"
+ },
+ {
+  "id": "gs-forehead-move",
+  "text": "Нагоре и навън към слепоочието.",
+  "n": "170",
+  "voice": "kosta"
  }
 ]

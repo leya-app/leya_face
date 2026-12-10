@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Face from './Face';
 import { Icon } from './icons';
-import { MASSAGES, MASSAGE_ORDER, FULL_MASSAGE, minutesOf, quad, nearestOnPath, toXY } from './massage';
+import { MASSAGES, MASSAGE_ORDER, FULL_MASSAGE, GUA_SHA, minutesOf, seqTitle, quad, nearestOnPath, toXY } from './massage';
 import { startTracking } from './tracker';
 import { startMusic, stopMusic } from './music';
 import { say, silence, preload } from './voice';
@@ -98,6 +98,15 @@ export function MassageList({ onBack, onPick }) {
         <span className="card-play pink-play">{Icon.play}</span>
       </button>
 
+      <button className="massage-full gs-card" onClick={() => onPick(GUA_SHA)}>
+        <span className="stack-4">
+          <span className="card-eyebrow">С камък</span>
+          <span className="display-22">Гуа ша</span>
+          <span className="small">{minutesOf(GUA_SHA)} мин · шия, челюст, бузи, чело</span>
+        </span>
+        <span className="card-play pink-play">{Icon.play}</span>
+      </button>
+
       <div className="massage-rows">
         {MASSAGE_ORDER.map((k) => {
           const m = MASSAGES[k];
@@ -143,8 +152,8 @@ export function MassageIntro({ keys, useCamera, onCamera, onBack, onStart }) {
       </div>
 
       <div className="stack-6">
-        <h1 className="display-24">{full ? 'Цялото лице' : m.title}</h1>
-        <p className="lead">{full ? 'Масаж от шията нагоре до слепоочията. Започва с шията, за да е готов пътят за лимфата.' : m.about}</p>
+        <h1 className="display-24">{seqTitle(keys)}</h1>
+        <p className="lead">{!full ? m.about : seqTitle(keys) === 'Гуа ша' ? 'Плъзгане с камък гуа ша, отдолу нагоре. Камерата следи ръката, която държи камъка. Сложи масло, за да се плъзга.' : 'Масаж от шията нагоре до слепоочията. Започва с шията, за да е готов пътят за лимфата.'}</p>
       </div>
 
       {full ? (
@@ -211,7 +220,7 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
     let lock;
     navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
     const t = ['Започваме.', 'Следва:', 'Готово! Браво.', 'Добре.', 'По-бавно.', 'Не виждам пръстите.'];
-    for (const k of keys) { const m = MASSAGES[k]; t.push(m.title, ...Object.values(m.cues)); }
+    for (const k of keys) { const m = MASSAGES[k]; t.push(m.title, ...Object.values(m.cues)); if (m.finish) t.push(m.finish.cue); }
     preload(t, 'kosta');
     say(['Започваме.', MASSAGES[keys[0]].title], soundRef.current, 'kosta');
     return () => { lock?.release?.().catch(() => {}); stopMusic(); silence(); };
@@ -263,7 +272,7 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
     s.done += 1;
     if (s.idx + 1 >= keys.length) {
       say(['Готово! Браво.'], soundRef.current, 'kosta');
-      onDone({ exercises: s.done, minutes: Math.max(1, Math.round((Date.now() - s.started) / 60000)), title: keys.length > 1 ? 'Масаж на цялото лице' : MASSAGES[keys[0]].title, kind: 'massage' });
+      onDone({ exercises: s.done, minutes: Math.max(1, Math.round((Date.now() - s.started) / 60000)), title: keys.length > 1 ? `Масаж: ${seqTitle(keys)}` : MASSAGES[keys[0]].title, kind: 'massage' });
       return;
     }
     s.idx += 1; s.count = 0; s.pace = null; s.dirOk = null; s.noHands = 0; s.guided = false; resetSides();
@@ -280,6 +289,10 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
     }
     if (s.phase === 'gap') {
       if (s.t >= 2.5) nextMassage();
+      return;
+    }
+    if (s.phase === 'finish') {
+      if (s.t >= m.finish.sec) endMassage(m);
       return;
     }
     // run
@@ -327,9 +340,14 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
       if (s.t - base >= (s.count + 1) * m.tempo) counted(null, now);
     }
     if (s.count >= m.count) {
-      const nextK = keys[s.idx + 1];
-      setPhase('gap', nextK ? `${m.cues.done}. Следва: ${MASSAGES[nextK].title}` : m.cues.done, [m.cues.done]);
+      if (m.finish) setPhase('finish', m.finish.cue, [m.finish.cue]);
+      else endMassage(m);
     }
+  }
+
+  function endMassage(m) {
+    const nextK = keys[S.current.idx + 1];
+    setPhase('gap', nextK ? `${m.cues.done}. Следва: ${MASSAGES[nextK].title}` : m.cues.done, [m.cues.done]);
   }
 
   function draw() {
@@ -377,8 +395,8 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
 
   const s = S.current; const m = MASSAGES[keys[s.idx]];
   const tracking = live() && !s.guided;
-  const left = Math.max(0, (m.count - s.count) * m.tempo - (s.phase === 'run' && !tracking ? (s.t % m.tempo) : 0));
-  const ringFrac = s.phase === 'run' ? s.count / m.count : s.phase === 'gap' ? 1 : 0;
+  const left = s.phase === 'finish' ? Math.max(0, m.finish.sec - s.t) : Math.max(0, (m.count - s.count) * m.tempo - (s.phase === 'run' && !tracking ? (s.t % m.tempo) : 0)) + (m.finish && s.phase !== 'gap' ? m.finish.sec : 0);
+  const ringFrac = s.phase === 'run' ? s.count / m.count : s.phase === 'gap' || s.phase === 'finish' ? 1 : 0;
   const demoGuide = s.phase === 'run' ? (s.t % m.tempo) / m.tempo : null;
   const paceLabel = s.pace == null ? '—' : s.pace < m.tempo * 0.45 ? 'по-бавно' : 'бавно';
   const paceOk = s.pace != null && s.pace >= m.tempo * 0.45;
@@ -403,7 +421,7 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
           <button className="icon-btn glass" aria-label="Затвори" onClick={onExit}>{Icon.close}</button>
           <div className="session-title">
             <div className="display-15">{m.title}</div>
-            <div className="muted small">{keys.length > 1 ? `Цялото лице · масаж ${s.idx + 1} от ${keys.length}` : 'Масаж'}</div>
+            <div className="muted small">{keys.length > 1 ? `${seqTitle(keys)} · ${s.idx + 1} от ${keys.length}` : 'Масаж'}</div>
           </div>
           <div className="top-actions">
             <button className={`icon-btn glass ${music ? '' : 'off'}`} aria-label={music ? 'Изключи музиката' : 'Включи музиката'} aria-pressed={music} onClick={onMusic}>{Icon.music}</button>
