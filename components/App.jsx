@@ -11,7 +11,7 @@ import Timelapse from './Timelapse';
 import Settings from './Settings';
 import { captureAligned, saveToday, isOn as timelapseOn } from './timelapse';
 import { recordClip } from './clip';
-import { EXERCISES, PROGRAMS, ZONES, OCCASIONS, programMinutes, countWord } from './data';
+import { EXERCISES, PROGRAMS, ZONES, OCCASIONS, programMinutes, countWord, exIn } from './data';
 import { METRICS, progressFor, startTracking } from './tracker';
 import { unlockAudio, startMusic, stopMusic } from './music';
 import { say, silence, preload, loadVoiceIndex, TOTAL_LINES } from './voice';
@@ -334,7 +334,7 @@ function Intro({ programKey, useCamera, onCamera, onBack, onStart }) {
 
       <ol className="ex-list">
         {p.list.map((k) => {
-          const ex = EXERCISES[k];
+          const ex = exIn(p, k);
           return (
             <li key={k}>
               <span>{ex.title}</span>
@@ -524,7 +524,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
 
   function step(dt) {
     const s = S.current;
-    const ex = EXERCISES[program.list[s.idx]];
+    const ex = exIn(program, program.list[s.idx]);
     const metric = metricOf(ex, s.rep);
     const cues = cuesOf(ex, s.rep);
     const live = tracking() && metric;
@@ -605,7 +605,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
           : nextEx ? `Следва: ${EXERCISES[nextEx].title}.` : 'Това беше последното.';
         const afterVoice = !lastRep
           ? (ex.seq ? [`Следва „${nextLabel}“.`] : nextIsLast ? ['Последно повторение.'] : [])
-          : nextEx ? ['Следва:', EXERCISES[nextEx].title] : ['Това беше последното.'];
+          : nextEx ? [] : ['Това беше последното.'];
         setPhase('relax', after ? `${cues.relax}. ${after}` : cues.relax, [cues.relax, ...afterVoice]);
       }
     } else if (s.phase === 'relax') {
@@ -630,7 +630,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, w, h);
     const L = landmarks.current;
-    const ex = EXERCISES[program.list[S.current.idx]];
+    const ex = exIn(program, program.list[S.current.idx]);
     const metric = metricOf(ex, S.current.rep);
     if (!L || !metric || !v.videoWidth) return;
     const sc = Math.max(w / v.videoWidth, h / v.videoHeight);
@@ -648,7 +648,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
   }
 
   const s = S.current;
-  const ex = EXERCISES[program.list[s.idx]];
+  const ex = exIn(program, program.list[s.idx]);
   const curMetric = metricOf(ex, s.rep);
   const live = tracking() && curMetric;
   const pct = Math.round(Math.min(1, s.p) * 100);
@@ -656,7 +656,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
   const exFrac = (s.rep + (s.phase === 'relax' ? 1 : 0)) / ex.reps;
 
   function clipState() {
-    const st = S.current; const e = EXERCISES[program.list[st.idx]]; const m = metricOf(e, st.rep);
+    const st = S.current; const e = exIn(program, program.list[st.idx]); const m = metricOf(e, st.rep);
     return {
       L: landmarks.current, points: m ? ZONE_POINTS[m] : null, good: st.p >= 0.85,
       title: e.title, sub: program.title,

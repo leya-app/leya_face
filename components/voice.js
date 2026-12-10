@@ -42,11 +42,12 @@ function bgTtsVoice() {
 }
 
 let token = 0;
-let current = null;
+const active = new Set();   // всички пуснати в момента записи
+let speaking = null;        // обещание, което свършва, когато треньорът замълчи
 
-function stopCurrent() {
-  try { current?.stop?.(); } catch {}
-  current = null;
+function stopAll() {
+  for (const src of active) { try { src.stop(); } catch {} }
+  active.clear();
   try { window.speechSynthesis?.cancel(); } catch {}
   duck(false);
 }
@@ -58,17 +59,22 @@ async function playOne(text, cancelled, voice) {
     try {
       const buf = await buffer(n);
       if (cancelled()) return;
+      if (ctx.state !== 'running') { try { await ctx.resume(); } catch {} }
+      if (cancelled()) return;
       await new Promise((resolve) => {
         const src = ctx.createBufferSource();
         src.buffer = buf;
         src.connect(ctx.destination);
         const rd = getRecDest(); if (rd) src.connect(rd);
-        src.onended = resolve;
-        current = src;
+        const done = () => { active.delete(src); resolve(); };
+        src.onended = done;
+        // предпазно: ако onended не дойде (напр. спрян звук), продължаваме след дължината на записа
+        setTimeout(done, buf.duration * 1000 + 400);
+        active.add(src);
         duck(true);
         src.start();
       });
-      duck(false);
+      if (!active.size) duck(false);
       return;
     } catch {}
   }
@@ -85,17 +91,28 @@ async function playOne(text, cancelled, voice) {
   });
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 // pieces: една или няколко фрази, казват се една след друга.
 // voice: 'kosta' за масажите; без него – Весела.
+// Новата реплика изчаква предишната да свърши (най-много 2,5 сек), за да не се застъпват.
+// Ако междувременно дойде още по-нова, тази се пропуска – важи последната.
 export async function say(pieces, on, voice) {
   const my = ++token;
-  stopCurrent();
-  if (!on) return;
+  if (!on) { stopAll(); return; }
+  if (speaking) await Promise.race([speaking, sleep(2500)]);
+  if (my !== token) return;
+  stopAll();
   await loadVoiceIndex();
-  for (const t of [].concat(pieces)) {
-    if (my !== token) return;
-    await playOne(t, () => my !== token, voice);
-  }
+  const run = (async () => {
+    for (const t of [].concat(pieces)) {
+      if (my !== token) return;
+      await playOne(t, () => my !== token, voice);
+    }
+  })();
+  speaking = run;
+  await run;
+  if (speaking === run) speaking = null;
 }
 
-export function silence() { token++; stopCurrent(); }
+export function silence() { token++; speaking = null; stopAll(); }

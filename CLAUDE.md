@@ -14,7 +14,8 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
   in illustration coords (demo) and from face landmarks (live). Camera mode also runs MediaPipe Hand Landmarker
   (fingertip = avg of index+middle tips; face and hands alternate frames) and counts strokes (t 0.3→0.8 along the path)
   or full circles; pace = stroke duration vs tempo. No hands for 9 s → counts by tempo. Without camera → demo by tempo.
-- `components/data.js`: exercises, programs, zones (prototype content, no medical claims).
+- `components/data.js`: exercises, programs, zones (prototype content, no medical claims). A program may set maxReps
+  (Сутрин: 3); always read exercises through exIn(program, key).
 - `components/tracker.js`: camera + MediaPipe Face Landmarker (with blendshapes), on-device only. WASM is served from
   `public/mediapipe`, the model from Google's storage. Metrics: brows, eyesOpen, eyesClose, smile, mouthO,
   jawOpen, chinUp, tilt, calm (forehead stays still), fish, tuck (chin tuck, face shrinks in frame), cheekLift — progress is relative to a 1.5 s calibration of the relaxed face (all metrics calibrated at once). An exercise may have `seq` (e.g. vowels А-Е-И-О-У): each rep has its own metric and cue.
@@ -24,6 +25,8 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
   Clips public/voice/NNN.mp3, numbered by
   data/voice-lines.json, listed in public/voice/index.json; played through the Web Audio context; phrases are matched by
   normalized text. Missing clip → device bg speechSynthesis if available, else silent (never a foreign voice).
+  say() never talks over itself: a new line waits for the current one (max 2.5 s), a newer call supersedes a waiting
+  one, all active sources are tracked and stopped together. After the last rep only nextExercise announces "Следва: …".
   Mariya generates blocks of ~19 phrases (blok-NN.mp3); `python3 scripts/split_block.py <blok.mp3> <first_n> <count>
   data/voice-lines.json public/voice` cuts them (pauses are short, so it aligns chunks to expected phrase length),
   then regenerate public/voice/index.json.

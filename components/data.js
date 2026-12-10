@@ -389,6 +389,7 @@ export const EXERCISES = {
 export const PROGRAMS = {
   morning: {
     title: 'Сутрин',
+    maxReps: 3,
     tagline: 'Събуди лицето, махни подпухналостта',
     color: 'peach',
     list: ['warmup', 'brows', 'eyeWide', 'cheekPuff', 'smileLift', 'vowelO', 'chinLift'],
@@ -414,8 +415,14 @@ export function exSeconds(ex) {
   return ex.reps * (ex.hold + 3);
 }
 
+// Упражнението такова, каквото е в дадена програма (напр. „Сутрин“ – най-много 3 повторения).
+export function exIn(program, key) {
+  const ex = EXERCISES[key];
+  return program && program.maxReps && ex.reps > program.maxReps && !ex.seq ? { ...ex, reps: program.maxReps } : ex;
+}
+
 export function programMinutes(p) {
-  const s = p.list.reduce((a, k) => a + exSeconds(EXERCISES[k]), 0);
+  const s = p.list.reduce((a, k) => a + exSeconds(exIn(p, k)), 0);
   return Math.max(1, Math.round(s / 60));
 }
 
