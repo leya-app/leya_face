@@ -49,6 +49,26 @@ export const MASSAGES = {
     demo: [{ c: [62, 200], r: 14 }, { c: [198, 200], r: 14 }],
     live: (L, h) => sides((s) => ({ c: lerp(lerp(s ? L[361] : L[132], s ? L[397] : L[172], 0.5), L[1], 0.12), r: h * 0.06 })),
   },
+  jawKnuckles: {
+    title: 'Челюст с кокълчета',
+    pressure: 'умерен натиск',
+    short: 'около 1 мин · от брадичката към ушите',
+    type: 'stroke', count: 8, tempo: 4,
+    zone: 'Линията на челюстта',
+    about: 'Със свитите кокълчета на показалеца и средния пръст – от брадичката по челюстта до ушите. Отпуска стегнатата челюст.',
+    steps: [
+      'Свий пръстите и хвани брадичката между кокълчетата на показалеца и средния пръст.',
+      'Плъзни бавно по линията на челюстта до ушите.',
+      'Върни се в средата и повтори. Натискът е умерен, без болка.',
+    ],
+    warn: null,
+    cues: { start: 'Кокълчетата на брадичката', move: 'Плъзни по челюстта до ушите', done: 'Добре' },
+    demo: [
+      { p0: [124, 266], p1: [80, 258], p2: [46, 186] },
+      { p0: [136, 266], p1: [180, 258], p2: [214, 186] },
+    ],
+    live: (L) => sides((s) => ({ p0: lerp(L[152], s ? L[397] : L[172], 0.2), p1: s ? L[397] : L[172], p2: s ? L[454] : L[234] })),
+  },
   oval: {
     title: 'Овал на лицето',
     short: 'около 1 мин · от брадичката към ушите',
@@ -255,7 +275,7 @@ Object.assign(MASSAGES, {
 
 export const GUA_SHA = ['gsNeck', 'gsJaw', 'gsCheeks', 'gsForehead'];
 
-export const MASSAGE_ORDER = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'brows', 'forehead', 'temples', 'ears', 'scalp'];
+export const MASSAGE_ORDER = ['neck', 'jaw', 'jawKnuckles', 'oval', 'cheeks', 'underEyes', 'brows', 'forehead', 'temples', 'ears', 'scalp'];
 export const FULL_MASSAGE = ['neck', 'jaw', 'oval', 'cheeks', 'underEyes', 'forehead', 'temples', 'ears'];
 
 export function massageSeconds(m) { return m.count * m.tempo; }

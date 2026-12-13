@@ -166,7 +166,7 @@ export function MassageIntro({ keys, useCamera, onCamera, onBack, onStart }) {
         <>
           <div className="chips">
             <span className="chip-soft">{m.type === 'circle' ? `${m.count} кръга` : `${m.count} плъзгания`}</span>
-            <span className="chip-soft">лек натиск</span>
+            <span className="chip-soft">{m.pressure || 'лек натиск'}</span>
           </div>
           <ol className="steps">{m.steps.map((t) => <li key={t}>{t}</li>)}</ol>
           {m.warn && <div className="warn">{Icon.info}<span>{m.warn}</span></div>}
