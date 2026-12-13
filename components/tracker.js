@@ -99,6 +99,9 @@ export const METRICS = {
       return out;
     },
   },
+  // обръщане на главата наляво/надясно: носът се измества спрямо средата между ушите
+  turnR: { mode: 'abs', target: 0.16, fn: (L) => (L[1].x - (L[234].x + L[454].x) / 2) / d(L[234], L[454]) },
+  turnL: { mode: 'abs', target: 0.16, fn: (L) => (L[1].x - (L[234].x + L[454].x) / 2) / d(L[234], L[454]) },
   tilt: {
     mode: 'abs', target: 14,
     fn: (L) => (Math.atan2(L[263].y - L[33].y, L[263].x - L[33].x) * 180) / Math.PI,

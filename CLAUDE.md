@@ -20,7 +20,7 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
   (Сутрин: 3); always read exercises through exIn(program, key).
 - `components/tracker.js`: camera + MediaPipe Face Landmarker (with blendshapes), on-device only. WASM is served from
   `public/mediapipe`, the model from Google's storage. Metrics: brows, eyesOpen, eyesClose, smile, mouthO,
-  jawOpen, chinUp, tilt, calm (forehead stays still), fish, tuck (chin tuck, face shrinks in frame), cheekLift, tongue (mode 'shape': points around mouth/cheeks aligned to nose + eye line, RMS deviation from the calibrated shape, peak over the last 1.2 s because the tongue circles) — progress is relative to a 1.5 s calibration of the relaxed face (all metrics calibrated at once). An exercise may have `seq` (e.g. vowels А-Е-И-О-У): each rep has its own metric and cue.
+  jawOpen, chinUp, tilt, calm (forehead stays still), fish, tuck (chin tuck, face shrinks in frame), cheekLift, turnR/turnL (head turn: nose offset from the ear midpoint, abs), tongue (mode 'shape': points around mouth/cheeks aligned to nose + eye line, RMS deviation from the calibrated shape, peak over the last 1.2 s because the tongue circles) — progress is relative to a 1.5 s calibration of the relaxed face (all metrics calibrated at once). An exercise may have `seq` (e.g. vowels А-Е-И-О-У): each rep has its own metric and cue.
 - Without a camera (or "Без камера") the session runs in demo mode with an animated illustrated face.
 - Voice coach (components/voice.js): two ElevenLabs voices — "Vesela" (same as Лея) for exercises, "Kosta" for massages
   (lines with "voice": "kosta" in voice-lines.json; say(pieces, on, 'kosta') prefers his clip, then the shared one).

@@ -9,7 +9,9 @@ export default function Face({ zone, metric, p = 0, muted = false, guides = fals
   const browY = metric === 'brows' ? -14 * p : 0;
   const eyeRy = metric === 'eyesOpen' ? 6 + 4 * p : metric === 'eyesClose' ? 6 - 3.5 * p : 6;
   const tilt = metric === 'tilt' ? 16 * p : 0;
-  const lift = metric === 'chinUp' ? -10 * p : 0;
+  const lift = metric === 'chinUp' ? -10 * p : metric === 'turnR' || metric === 'turnL' ? -6 * p : 0;
+  // обръщане на главата: чертите се изместват настрани (лицето гледа към нас – „надясно“ е наляво в картинката)
+  const turnX = metric === 'turnR' ? -26 * p : metric === 'turnL' ? 26 * p : 0;
   const tuck = metric === 'tuck' ? 1 - 0.06 * p : 1;
 
   let mouth;
@@ -89,6 +91,7 @@ export default function Face({ zone, metric, p = 0, muted = false, guides = fals
             <path d="M150 118 Q172 110 192 122" fill="none" stroke={hl} strokeWidth="2" strokeDasharray="3 5" />
           </>
         )}
+        <g transform={`translate(${turnX} 0)`}>
         <g transform={`translate(0 ${browY})`}>
           <path d="M68 138 Q88 126 110 134" fill="none" stroke={muted ? '#F6F1EE' : feature} strokeWidth="5" strokeLinecap="round" />
           <path d="M150 134 Q172 126 192 138" fill="none" stroke={muted ? '#F6F1EE' : feature} strokeWidth="5" strokeLinecap="round" />
@@ -105,6 +108,7 @@ export default function Face({ zone, metric, p = 0, muted = false, guides = fals
         <ellipse cx="171" cy="160" rx="14" ry={eyeRy} fill={feature} />
         <path d="M130 172 L124 204 Q130 209 136 204" fill="none" stroke={muted ? '#8A7280' : '#C9A99C'} strokeWidth="2" />
         {mouth}
+        </g>
       </g>
           {children}
     </svg>

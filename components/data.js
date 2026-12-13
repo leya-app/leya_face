@@ -212,6 +212,25 @@ export const EXERCISES = {
     ],
     cues: { reach: 'Бузите нагоре към очите', hold: 'Задръж скулите горе', relax: 'Отпусни' },
   },
+  neckTurn: {
+    title: 'Разтягане на шията встрани',
+    muscle: 'Странично на шията',
+    zone: 'neck',
+    metric: 'turnR',
+    seq: [
+      { label: 'надясно', metric: 'turnR', reach: 'Обърни главата надясно, брадичката нагоре' },
+      { label: 'наляво', metric: 'turnL', reach: 'Сега наляво, брадичката нагоре' },
+    ],
+    reps: 2,
+    hold: 10,
+    about: 'Разтяга страничните мускули на шията. Хубаво е сутрин и след дълго седене.',
+    steps: [
+      'Седни изправено, раменете са долу и назад.',
+      'Обърни главата настрани и вдигни брадичката по диагонал към тавана.',
+      'Задръж, после същото на другата страна. Без рязко движение.',
+    ],
+    cues: { reach: '', hold: 'Задръж, усети разтягането', relax: 'Върни главата в центъра' },
+  },
   tongueCircles: {
     title: 'Кръгове с езика',
     muscle: 'Около устата и бузите',
@@ -411,7 +430,7 @@ export const PROGRAMS = {
     maxReps: 3,
     tagline: 'Събуди лицето, махни подпухналостта',
     color: 'peach',
-    list: ['warmup', 'brows', 'eyeWide', 'cheekPuff', 'smileLift', 'vowelO', 'chinLift'],
+    list: ['warmup', 'brows', 'eyeWide', 'cheekPuff', 'smileLift', 'vowelO', 'chinLift', 'neckTurn'],
   },
   evening: {
     title: 'Вечер',
@@ -425,7 +444,7 @@ export const PROGRAMS = {
   forehead: { title: 'Чело', zone: 'forehead', list: ['brows', 'smoothForehead', 'browRelax', 'thirdEye', 'foreheadPress'] },
   eyes: { title: 'Очи', zone: 'eyes', list: ['eyeWide', 'eyelidLift', 'eyeSquint', 'eyeTap'] },
   naso: { title: 'Назолабиални гънки', zone: 'naso', list: ['cheekLifter', 'smileLift', 'cornersBack', 'fishFace', 'tongueCircles', 'vowels', 'knuckleTap'] },
-  neck: { title: 'Шия', zone: 'neck', list: ['warmup', 'chinTuck', 'chinPress', 'chinLift', 'neckTilt', 'tongueSwallow', 'jawRest'] },
+  neck: { title: 'Шия', zone: 'neck', list: ['warmup', 'chinTuck', 'chinPress', 'chinLift', 'neckTurn', 'neckTilt', 'tongueSwallow', 'jawRest'] },
 };
 
 export const ZONES = ['forehead', 'eyes', 'naso', 'neck'];
