@@ -5,6 +5,26 @@ const MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 
 const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+// устни (горе, долу, ъгли) + бузи около устата + под долната устна
+const TONGUE_PTS = [0, 17, 37, 267, 84, 314, 61, 291, 40, 270, 91, 321, 205, 425, 207, 427, 216, 436, 18, 200];
+
+// разлика във формата: средно отместване на точките, след като махнем общото преместване
+function shapeDiff(v, b) {
+  const n = v.length / 2;
+  let mx = 0, my = 0;
+  for (let i = 0; i < n; i++) { mx += v[2 * i] - b[2 * i]; my += v[2 * i + 1] - b[2 * i + 1]; }
+  mx /= n; my /= n;
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += (v[2 * i] - b[2 * i] - mx) ** 2 + (v[2 * i + 1] - b[2 * i + 1] - my) ** 2;
+  return Math.sqrt(sum / n);
+}
+
+// база от калибрирането: медиана (за точки – по всяка координата)
+export function medianOf(samples) {
+  const med = (arr) => { const a = [...arr].sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+  if (Array.isArray(samples[0])) return samples[0].map((_, j) => med(samples.map((v) => v[j])));
+  return med(samples);
+}
 
 // Всяка метрика връща число; прогресът се смята спрямо базата от калибрирането.
 // mode 'rel': (v / base - 1) / target, 'abs': |v - base| / target, 'delta': (v - base) / target
@@ -62,6 +82,23 @@ export const METRICS = {
   browR: { mode: 'rel', target: 0.2, fn: (L) => d(L[334], L[386]) / d(L[10], L[152]) },
   cornerL: { mode: 'rel', target: 0.1, fn: (L) => d(L[61], L[1]) / d(L[10], L[152]) },
   cornerR: { mode: 'rel', target: 0.1, fn: (L) => d(L[291], L[1]) / d(L[10], L[152]) },
+  // кръгове с езика зад устните: формата около устата и бузите спрямо спокойното лице.
+  // Връща точки (подравнени към носа и линията на очите); прогресът е колко се е изкривила формата.
+  // peak: езикът обикаля, затова се гледа най-голямото изкривяване за последната секунда.
+  tongue: {
+    mode: 'shape', target: 0.014, peak: 1.2,
+    fn: (L) => {
+      const h = d(L[10], L[152]);
+      const a = -Math.atan2(L[263].y - L[33].y, L[263].x - L[33].x);
+      const c = Math.cos(a), sn = Math.sin(a), o = L[1];
+      const out = [];
+      for (const i of TONGUE_PTS) {
+        const x = (L[i].x - o.x) / h, y = (L[i].y - o.y) / h;
+        out.push(x * c - y * sn, x * sn + y * c);
+      }
+      return out;
+    },
+  },
   tilt: {
     mode: 'abs', target: 14,
     fn: (L) => (Math.atan2(L[263].y - L[33].y, L[263].x - L[33].x) * 180) / Math.PI,
@@ -74,6 +111,7 @@ export function progressFor(metric, value, base) {
   let p;
   if (m.mode === 'rel') p = (value / base - 1) / m.target;
   else if (m.mode === 'delta') p = (value - base) / m.target;
+  else if (m.mode === 'shape') p = Array.isArray(value) && Array.isArray(base) ? shapeDiff(value, base) / m.target : 0;
   else if (m.mode === 'calm') p = 1 - Math.abs(value / base - 1) / m.target;
   else p = Math.abs(value - base) / m.target;
   return Math.max(0, Math.min(1.2, p));

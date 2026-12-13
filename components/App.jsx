@@ -12,7 +12,7 @@ import Settings from './Settings';
 import { captureAligned, saveToday, isOn as timelapseOn } from './timelapse';
 import { recordClip } from './clip';
 import { EXERCISES, PROGRAMS, ZONES, OCCASIONS, programMinutes, countWord, exIn } from './data';
-import { METRICS, progressFor, startTracking } from './tracker';
+import { METRICS, medianOf, progressFor, startTracking } from './tracker';
 import { unlockAudio, startMusic, stopMusic } from './music';
 import { say, silence, preload, loadVoiceIndex, TOTAL_LINES } from './voice';
 
@@ -489,6 +489,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
   function recordStat(key, metric, value, L) {
     const s = S.current;
     if (!L || !s.base || (s.phase !== 'reach' && s.phase !== 'hold')) return;
+    if (METRICS[metric].mode === 'shape') return; // кръговете с езика нямат „обхват“ и „стабилност“
     const st = (s.stats[key] ||= { metric, amp: 0, hold: [], symSum: 0, symN: 0 });
     const b = s.base[metric];
     if (metric !== 'calm' && b) {
@@ -556,10 +557,7 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
       const n = s.samples[metric]?.length || 0;
       if (s.t >= 1.5 && n > 5) {
         s.base = {};
-        for (const m of ALL_METRICS) {
-          const sorted = [...s.samples[m]].sort((a, b) => a - b);
-          s.base[m] = sorted[Math.floor(sorted.length / 2)];
-        }
+        for (const m of ALL_METRICS) s.base[m] = medianOf(s.samples[m]);
         // таймлапс: една снимка на спокойното лице на тренировка (последната за деня остава)
         if (!s.captured && L && timelapseOn()) {
           s.captured = true;
@@ -573,7 +571,15 @@ function Session({ programKey, wantCamera, sound, onSound, music, onMusic, onExi
 
     // прогрес: истински от камерата или симулиран (демо / таймер)
     if (live) {
-      const target = progressFor(metric, value, s.base[metric]);
+      let target = progressFor(metric, value, s.base[metric]);
+      const peak = METRICS[metric].peak;
+      if (peak) {
+        // движение в кръг: взимаме най-голямото за последните `peak` секунди
+        s.clock = (s.clock || 0) + dt;
+        s.pk = (s.pk || []).filter((x) => x[0] > s.clock - peak);
+        s.pk.push([s.clock, target]);
+        target = Math.max(...s.pk.map((x) => x[1]));
+      }
       s.p += (target - s.p) * Math.min(1, dt * 10);
       recordStat(program.list[s.idx], metric, value, L);
     } else if (s.phase === 'reach') s.p = Math.min(1, s.p + dt / 1.1);

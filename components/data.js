@@ -212,6 +212,25 @@ export const EXERCISES = {
     ],
     cues: { reach: 'Бузите нагоре към очите', hold: 'Задръж скулите горе', relax: 'Отпусни' },
   },
+  tongueCircles: {
+    title: 'Кръгове с езика',
+    muscle: 'Около устата и бузите',
+    zone: 'naso',
+    metric: 'tongue',
+    seq: [
+      { label: 'по часовника', metric: 'tongue', reach: 'Езикът зад устните, кръгове по часовника' },
+      { label: 'обратно', metric: 'tongue', reach: 'Сега кръгове в обратната посока' },
+    ],
+    reps: 4,
+    hold: 10,
+    about: 'Езикът обикаля зад устните и по бузите отвътре. Раздвижва мускулите около устата и бузите.',
+    steps: [
+      'Устата е затворена, устните са меки.',
+      'Плъзгай върха на езика зад устните и по бузите отвътре – в голям кръг.',
+      'Бавно, така че кръгът да личи отвън. Всяко повторение сменяш посоката.',
+    ],
+    cues: { reach: '', hold: 'Бавни големи кръгове', relax: 'Отпусни езика' },
+  },
   vowels: {
     title: 'Гласни А-Е-И-О-У',
     muscle: 'Около устата и челюстта',
@@ -405,7 +424,7 @@ export const PROGRAMS = {
   flight: { title: 'След полет', tagline: 'Срещу подуване и схванат врат след път', occasion: true, list: ['eyeTap', 'cheekPuff', 'neckTilt', 'chinTuck', 'jawRelease'] },
   forehead: { title: 'Чело', zone: 'forehead', list: ['brows', 'smoothForehead', 'browRelax', 'thirdEye', 'foreheadPress'] },
   eyes: { title: 'Очи', zone: 'eyes', list: ['eyeWide', 'eyelidLift', 'eyeSquint', 'eyeTap'] },
-  naso: { title: 'Назолабиални гънки', zone: 'naso', list: ['cheekLifter', 'smileLift', 'cornersBack', 'fishFace', 'vowels', 'knuckleTap'] },
+  naso: { title: 'Назолабиални гънки', zone: 'naso', list: ['cheekLifter', 'smileLift', 'cornersBack', 'fishFace', 'tongueCircles', 'vowels', 'knuckleTap'] },
   neck: { title: 'Шия', zone: 'neck', list: ['warmup', 'chinTuck', 'chinPress', 'chinLift', 'neckTilt', 'tongueSwallow', 'jawRest'] },
 };
 

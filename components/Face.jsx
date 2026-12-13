@@ -28,6 +28,16 @@ export default function Face({ zone, metric, p = 0, muted = false, guides = fals
         <ellipse cx="174" cy={204 - 12 * p} rx="16" ry="9" fill="#F2B49B" opacity={0.35 + 0.4 * p} />
       </>
     );
+  } else if (metric === 'tongue') {
+    // затворена уста, а издутината от езика обикаля около нея
+    const a = ((typeof performance !== 'undefined' ? performance.now() : 0) / 2200) * Math.PI * 2;
+    const bx = 130 + 30 * Math.cos(a), by = 236 + 15 * Math.sin(a);
+    mouth = (
+      <>
+        <ellipse cx={bx} cy={by} rx="13" ry="10" fill="#F2B49B" opacity={0.45 + 0.45 * p} />
+        <path d={`M112 233 Q130 ${238 + 3 * Math.sin(a)} 148 233`} fill="none" stroke="#B5707A" strokeWidth="4" strokeLinecap="round" />
+      </>
+    );
   } else if (metric === 'mouthO') {
     mouth = <ellipse cx="130" cy="234" rx={22 - 9 * p} ry={4 + 14 * p} fill="#3A2430" stroke="#B5707A" strokeWidth="3" />;
   } else if (metric === 'jawOpen') {
