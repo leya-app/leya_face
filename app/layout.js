@@ -12,10 +12,12 @@ import '@fontsource/unbounded/latin-600.css';
 import '@fontsource/unbounded/cyrillic-500.css';
 import '@fontsource/unbounded/cyrillic-600.css';
 import './globals.css';
+import SwRegister from '../components/SwRegister';
 
 export const metadata = {
   title: 'FACEtetica – йога за лице',
-  description: 'Кратки тренировки за лицето на български, с треньор, който следи техниката през камерата.',
+  description: 'Кратки тренировки и масажи за лицето на български, с гласов треньор, който следи движението през камерата.',
+  manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: 'FACEtetica', statusBarStyle: 'black-translucent' },
   icons: { apple: '/icons/icon-180.png' },
 };
@@ -30,7 +32,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="bg">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SwRegister />
+      </body>
     </html>
   );
 }
