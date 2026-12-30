@@ -9,6 +9,7 @@ import { saveProgress } from './progress';
 import Progress, { WeekCard } from './Progress';
 import Timelapse from './Timelapse';
 import Settings from './Settings';
+import MyExercises from './MyExercises';
 import { captureAligned, saveToday, isOn as timelapseOn } from './timelapse';
 import { recordClip } from './clip';
 import { EXERCISES, PROGRAMS, ZONES, OCCASIONS, programMinutes, countWord, exIn } from './data';
@@ -101,7 +102,7 @@ export default function App() {
 
   return (
     <main className="shell">
-      {screen.name === 'home' && <Home streak={streakFrom(days)} onProgram={(k) => go('intro', { program: k, from: 'home' })} onZones={() => go('zones')} onMassages={() => go('massages')} onMirror={() => go('mirror')} days={days} onProgress={() => go('progress')} onProfile={() => go('settings')} />}
+      {screen.name === 'home' && <Home streak={streakFrom(days)} onProgram={(k) => go('intro', { program: k, from: 'home' })} onZones={() => go('zones')} onMassages={() => go('massages')} onMirror={() => go('mirror')} onMine={() => go('mine')} days={days} onProgress={() => go('progress')} onProfile={() => go('settings')} />}
       {screen.name === 'settings' && (
         <Settings sound={sound} music={music} useCamera={useCamera} onSound={toggleSound} onMusic={toggleMusic} onCamera={toggleCamera}
           onTimelapse={() => go('timelapse', { from: 'settings' })} onBack={() => go('home')} />
@@ -109,6 +110,7 @@ export default function App() {
       {screen.name === 'progress' && <Progress days={days} onBack={() => go('home')} onTimelapse={() => go('timelapse')} />}
       {screen.name === 'timelapse' && <Timelapse onBack={() => go(screen.from || 'progress')} />}
       {screen.name === 'mirror' && <QuietMirror onBack={() => go('home')} />}
+      {screen.name === 'mine' && <MyExercises onBack={() => go('home')} />}
       {screen.name === 'massages' && <MassageList onBack={() => go('home')} onPick={(keys) => go('massageIntro', { keys })} />}
       {screen.name === 'massageIntro' && (
         <MassageIntro keys={screen.keys} useCamera={useCamera} onCamera={toggleCamera} onBack={() => go('massages')}
@@ -147,7 +149,7 @@ export default function App() {
 
 /* ---------- начало ---------- */
 
-function Home({ streak, onProgram, onZones, onMassages, onMirror, days, onProgress, onProfile }) {
+function Home({ streak, onProgram, onZones, onMassages, onMirror, onMine, days, onProgress, onProfile }) {
   const [now, setNow] = useState(null);
   useEffect(() => setNow(new Date()), []);
   const h = now ? now.getHours() : 9;
@@ -227,6 +229,15 @@ function Home({ streak, onProgram, onZones, onMassages, onMirror, days, onProgre
         <span className="zone-row-text">
           <span className="zone-row-title">Масажи</span>
           <span className="muted small">Шия, челюст, овал, бузи, очи, чело, уши, скалп</span>
+        </span>
+        <span className="muted">{Icon.chevron}</span>
+      </button>
+
+      <button className="zone-row" onClick={onMine}>
+        <span className="zone-row-icon peach-bg">{Icon.user}</span>
+        <span className="zone-row-text">
+          <span className="zone-row-title">Мои упражнения</span>
+          <span className="muted small">Поискай упражнение или програма точно за теб</span>
         </span>
         <span className="muted">{Icon.chevron}</span>
       </button>

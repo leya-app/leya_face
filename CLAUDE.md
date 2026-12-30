@@ -58,6 +58,8 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
   canvas: mirrored video, landmark dots, wordmark, exercise + program, rep counter, hold ring, coach cue, progress line;
   MediaRecorder (mp4 if supported) with audio from music.js recordingAudio() (music + recorded voice). Afterwards the
   session pauses and a sheet offers Share (Web Share files) / Save / Close.
+- Мои упражнения (components/MyExercises.jsx, row on Home): request a personal exercise/program by email — mailto
+  support.leya@gmail.com with a prefilled template + copy address. Becomes personal programs with accounts after the test.
 - Профил (components/Settings.jsx, from the person icon on Home): voice/music/camera toggles, time-lapse, links to
   /usloviya and /poveritelnost, contact support.leya@gmail.com (copy), AI-voice + not-medical note, "Изтрий всички данни"
   (removes localStorage fy-* and IndexedDB frames, in-page confirm), version.

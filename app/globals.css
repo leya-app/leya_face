@@ -310,3 +310,9 @@ button:focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
 .massage-full.gs-card { background: #D9C7E8; }
 .massage-full.gs-card .card-eyebrow { color: #4E3A66; }
 .gs-card .pink-play { color: #D9C7E8; }
+
+/* мои упражнения */
+.peach-bg { background: #F2B49B !important; color: #4A2A1E; }
+.my-ex { gap: 18px; }
+.my-ex-list { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; }
+.my-ex-cta { text-decoration: none; color: #17141C; text-align: center; }
