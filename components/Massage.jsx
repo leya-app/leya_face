@@ -248,7 +248,7 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
 
   function setPhase(phase, cue, voice) {
     const s = S.current;
-    s.phase = phase; s.t = 0;
+    s.phase = phase; s.t = 0; s.lastAt = 0;
     if (cue != null) { s.cue = cue; if (voice) say(voice, soundRef.current, 'kosta'); }
   }
 
@@ -259,7 +259,7 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
   function counted(dur, now) {
     const s = S.current; const m = MASSAGES[keys[s.idx]];
     if (now - s.lastCount < 0.7) return;
-    s.lastCount = now; s.count += 1; s.dirOk = true;
+    s.lastCount = now; s.lastAt = s.t; s.count += 1; s.dirOk = true;
     if (dur != null) {
       s.pace = dur;
       if (dur < m.tempo * 0.45 && now - s.lastSlow > 6) { s.lastSlow = now; s.cue = 'По-бавно'; say(['По-бавно.'], soundRef.current, 'kosta'); }
@@ -298,10 +298,11 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
     // run
     if (s.t > 3 && s.cue === m.cues.start) s.cue = m.cues.move;
     const L = face.current;
-    if (live() && L && !s.guided) {
-      const h = Math.hypot(L[10].x - L[152].x, L[10].y - L[152].y);
-      const paths = m.live(L, h);
-      const tips = hands.current.map((hl) => ({ x: (hl[8].x + hl[12].x) / 2, y: (hl[8].y + hl[12].y) / 2 }));
+    if (live() && !s.guided) {
+      // ако лицето за момент не се вижда, не броим по темпото (иначе броячът прескача), а чакаме както без пръсти
+      const h = L ? Math.hypot(L[10].x - L[152].x, L[10].y - L[152].y) : 0;
+      const paths = L ? m.live(L, h) : null;
+      const tips = L ? hands.current.map((hl) => ({ x: (hl[8].x + hl[12].x) / 2, y: (hl[8].y + hl[12].y) / 2 })) : [];
       if (!tips.length) {
         s.noHands += dt;
         if (s.noHands > 2) s.cue = 'Сложи пръстите в кадъра';
@@ -395,7 +396,10 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
 
   const s = S.current; const m = MASSAGES[keys[s.idx]];
   const tracking = live() && !s.guided;
-  const left = s.phase === 'finish' ? Math.max(0, m.finish.sec - s.t) : Math.max(0, (m.count - s.count) * m.tempo - (s.phase === 'run' && !tracking ? (s.t % m.tempo) : 0)) + (m.finish && s.phase !== 'gap' ? m.finish.sec : 0);
+  // таймерът тече и с камерата: текущото плъзгане се отброява по темпото и спира на 0, докато не се преброи
+  const curLeft = s.phase === 'run' ? Math.max(0, m.tempo - (s.t - (s.lastAt || 0))) : m.tempo;
+  const runLeft = s.count >= m.count ? 0 : (m.count - s.count - 1) * m.tempo + curLeft;
+  const left = s.phase === 'finish' ? Math.max(0, m.finish.sec - s.t) : s.phase === 'gap' ? 0 : runLeft + (m.finish ? m.finish.sec : 0);
   const ringFrac = s.phase === 'run' ? s.count / m.count : s.phase === 'gap' || s.phase === 'finish' ? 1 : 0;
   const demoGuide = s.phase === 'run' ? (s.t % m.tempo) / m.tempo : null;
   const paceLabel = s.pace == null ? '—' : s.pace < m.tempo * 0.45 ? 'по-бавно' : 'бавно';
