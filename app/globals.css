@@ -316,3 +316,20 @@ button:focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
 .my-ex { gap: 18px; }
 .my-ex-list { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.4; }
 .my-ex-cta { text-decoration: none; color: #17141C; text-align: center; }
+
+/* биохак съвет */
+.bio-card { border: 0; text-align: left; padding: 18px 18px 14px; border-radius: 24px; background: #2B2432; display: flex; flex-direction: column; gap: 6px; color: var(--ink); }
+.bio-eyebrow { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sage, #9CC5A1); font-weight: 600; }
+.bio-card-title { font-family: 'Unbounded', sans-serif; font-size: 17px; font-weight: 600; line-height: 1.3; }
+.bio-card-text { font-size: 14px; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bio-more { display: flex; align-items: center; gap: 2px; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.bio-more svg { width: 16px; height: 16px; }
+.bio { gap: 16px; }
+.bio-today { padding: 20px; border-radius: 24px; background: #9CC5A1; color: #17141C; display: flex; flex-direction: column; gap: 10px; }
+.bio-today .bio-eyebrow { color: #22362A; }
+.bio-today p { margin: 0; font-size: 15px; line-height: 1.55; }
+.bio-list { display: flex; flex-direction: column; gap: 8px; }
+.bio-item { border-radius: 18px; background: var(--surface); }
+.bio-item.locked { opacity: 0.55; }
+.bio-item-head { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bio-item-text { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.55; color: var(--muted); }

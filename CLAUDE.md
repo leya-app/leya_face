@@ -58,6 +58,9 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
   canvas: mirrored video, landmark dots, wordmark, exercise + program, rep counter, hold ring, coach cue, progress line;
   MediaRecorder (mp4 if supported) with audio from music.js recordingAudio() (music + recorded voice). Afterwards the
   session pauses and a sheet offers Share (Web Share files) / Save / Close.
+- Биохак съвет (components/biohacks-data.js = 24 tips from the project doc claude/biohack-tips.md, gender-neutral fixes;
+  biohacks.js + Biohacks.jsx): Home card with today's tip (one per day in order, cycling), screen with today + earlier tips
+  (accordion) and the not-medical note. BIOHACK_LOCKS=false during the test; true → only the last 3 tips free (Premium lock).
 - Мои упражнения (components/MyExercises.jsx, row on Home): request a personal exercise/program by email — mailto
   support.leya@gmail.com with a prefilled template + copy address. Becomes personal programs with accounts after the test.
 - Профил (components/Settings.jsx, from the person icon on Home): voice/music/camera toggles, time-lapse, links to
