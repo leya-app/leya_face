@@ -77,7 +77,8 @@ Repo leya-app/leya_face; same GitHub org (leya-app) and Vercel account as Лея
   components/SwRegister.jsx in production: pages network-first with cached fallback, /_next/static cache-first,
   /voice /models /mediapipe /icons stale-while-revalidate (cache `fy-v1`, bump to force a refresh). Works offline after the first visit.
 - TWA via PWABuilder like Лея: package `com.facetetica.app`, start URL `/?app=android` → localStorage `fy-app`.
-  After the package is built add `public/.well-known/assetlinks.json` with the upload key + Play App Signing fingerprints.
+  `public/.well-known/assetlinks.json` has the upload key fingerprint (30.12.2026); add the Play App Signing fingerprint
+  (Play Console → Test and release → App integrity / Deep links) next to it after the first upload.
 
 ## Conventions
 - Colors: bg #17141C, surfaces #241E2A / #2B2432, peach #F2B49B, sage #9CC5A1, ink #F6F1EE.
