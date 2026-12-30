@@ -256,6 +256,14 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
     S.current.sides = [{ armed: false, at: 0, prog: 0, acc: 0, ang: null }, { armed: false, at: 0, prog: 0, acc: 0, ang: null }];
   }
 
+  // камерата видя завършено плъзгане/кръг: само темпо и посока, без да мени броя
+  function markStroke(dur, now) {
+    const s = S.current; const m = MASSAGES[keys[s.idx]];
+    s.dirOk = true; s.pace = dur;
+    if (dur < m.tempo * 0.45 && now - s.lastSlow > 6) { s.lastSlow = now; s.cue = 'По-бавно'; say(['По-бавно.'], soundRef.current, 'kosta'); }
+    else if (s.cue === 'По-бавно') s.cue = m.cues.move;
+  }
+
   function counted(dur, now) {
     const s = S.current; const m = MASSAGES[keys[s.idx]];
     if (now - s.lastCount < 0.7) return;
@@ -306,7 +314,6 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
       if (!tips.length) {
         s.noHands += dt;
         if (s.noHands > 2) s.cue = 'Сложи пръстите в кадъра';
-        if (s.noHands > 9) { s.guided = true; s.cue = 'Не виждам пръстите – броя по темпото'; say(['Не виждам пръстите.'], soundRef.current, 'kosta'); s.guidedFrom = s.t - s.count * m.tempo; }
       } else {
         if (s.noHands > 2 && s.cue === 'Сложи пръстите в кадъра') s.cue = m.cues.move;
         s.noHands = 0;
@@ -320,7 +327,7 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
             if (n.d < h * 0.14) {
               if (n.t < 0.3) { if (!st.armed) { st.armed = true; st.at = now; } }
               if (st.armed) st.prog = Math.max(st.prog, n.t);
-              if (st.armed && n.t > 0.8) { counted(now - st.at, now); st.armed = false; st.prog = 0; }
+              if (st.armed && n.t > 0.8) { markStroke(now - st.at, now); st.armed = false; st.prog = 0; }
             } else if (st.armed && n.d > h * 0.3) { st.armed = false; st.prog = 0; s.dirOk = false; }
           } else {
             const dx = tip.x - P.c.x; const dy = tip.y - P.c.y; const r = Math.hypot(dx, dy);
@@ -330,16 +337,15 @@ export function MassageSession({ keys, wantCamera, sound, onSound, music, onMusi
               if (!st.armed) { st.armed = true; st.at = now; }
               st.ang = a;
               st.prog = Math.min(1, Math.abs(st.acc) / (2 * Math.PI));
-              if (Math.abs(st.acc) >= 2 * Math.PI) { counted(now - st.at, now); st.acc = 0; st.at = now; st.prog = 0; }
+              if (Math.abs(st.acc) >= 2 * Math.PI) { markStroke(now - st.at, now); st.acc = 0; st.at = now; st.prog = 0; }
             } else st.ang = null;
           }
         }
       }
-    } else {
-      // без камера / без пръсти: броим по темпото
-      const base = s.guided ? s.guidedFrom || 0 : 0;
-      if (s.t - base >= (s.count + 1) * m.tempo) counted(null, now);
     }
+    // броим винаги по темпото – масажът върви, без значение дали камерата вижда движението;
+    // камерата само показва пътеките, пръстите и темпото на плъзгането
+    if (s.t >= (s.count + 1) * m.tempo) counted(null, now);
     if (s.count >= m.count) {
       if (m.finish) setPhase('finish', m.finish.cue, [m.finish.cue]);
       else endMassage(m);
